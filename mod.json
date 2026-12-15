@@ -1,0 +1,9 @@
+{
+    "geode": "6.0.0",
+    "gd": { "win": "2.2091" },
+    "version": "v0.1.0",
+    "id": "homemade.cbf-rater",
+    "name": "CBF Rater (step 1: logger)",
+    "developer": "homemade",
+    "description": "Logs exact click timing with Click Between Frames on."
+}
