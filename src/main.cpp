@@ -10,11 +10,15 @@ namespace {
 }
 
 class $modify(GJBaseGameLayer) {
-    void queueButton(int button, bool push, bool isPlayer2, double timestamp) {
-        log::info("QUEUE tick={} time={:.6f} button={} push={} p2={} stamp={:.6f}",
-            m_gameState.m_currentProgress, m_gameState.m_levelTime,
-            button, push, isPlayer2, timestamp);
-        GJBaseGameLayer::queueButton(button, push, isPlayer2, timestamp);
+    // queueButton can't be hooked, so read the queue just before the game processes it.
+    void processQueuedButtons(float dt, bool clearInputQueue) {
+        for (auto const& command : m_queuedButtons) {
+            log::info("QUEUED tick={} time={:.6f} dt={:.6f} button={} push={} p2={} step={} stamp={:.6f}",
+                m_gameState.m_currentProgress, m_gameState.m_levelTime, dt,
+                static_cast<int>(command.m_button), command.m_isPush, command.m_isPlayer2,
+                command.m_step, command.m_timestamp);
+        }
+        GJBaseGameLayer::processQueuedButtons(dt, clearInputQueue);
     }
 
     void handleButton(bool down, int button, bool isPlayer1) {
