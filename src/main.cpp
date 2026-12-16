@@ -1,5 +1,6 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>
+#include <Geode/modify/PlayerObject.hpp>
 
 using namespace geode::prelude;
 
@@ -10,6 +11,13 @@ namespace {
 }
 
 class $modify(GJBaseGameLayer) {
+    // Run before CBF's hooks, so we see the queue before it takes the clicks.
+    static void onModify(auto& self) {
+        if (!self.setHookPriorityPre("GJBaseGameLayer::processQueuedButtons", Priority::VeryEarly)) {
+            log::warn("Could not set queue hook priority");
+        }
+    }
+
     // queueButton can't be hooked, so read the queue just before the game processes it.
     void processQueuedButtons(float dt, bool clearInputQueue) {
         for (auto const& command : m_queuedButtons) {
@@ -33,5 +41,22 @@ class $modify(GJBaseGameLayer) {
         g_half = isHalfTick;
         g_last = isLastTick;
         GJBaseGameLayer::processCommands(dt, isHalfTick, isLastTick);
+    }
+};
+
+class $modify(PlayerObject) {
+    // Run after CBF's hook, so we see the pieces it cuts each physics step into.
+    static void onModify(auto& self) {
+        if (!self.setHookPriorityPre("PlayerObject::update", Priority::VeryLate)) {
+            log::warn("Could not set player hook priority");
+        }
+    }
+
+    void update(float delta) {
+        auto game = GJBaseGameLayer::get();
+        if (game && game->m_player1 == this && delta > 0.f && delta < 0.2499f) {
+            log::info("PIECE tick={} delta={:.6f}", game->m_gameState.m_currentProgress, delta);
+        }
+        PlayerObject::update(delta);
     }
 };
