@@ -1,9 +1,14 @@
 {
     "geode": "6.0.0",
     "gd": { "win": "2.2091" },
-    "version": "v0.1.0",
+    "version": "v0.2.0",
     "id": "homemade.cbf-rater",
     "name": "CBF Rater",
     "developer": "homemade",
-    "description": "Logs exact click timing with Click Between Frames on."
+    "description": "Rates how tight every input is, with Click Between Frames.",
+    "settings": {
+        "max-window": { "name": "Highest rating", "type": "int", "default": 10, "min": 3, "max": 30 },
+        "survive-ticks": { "name": "Ticks to survive after a shifted input", "type": "int", "default": 240, "min": 30, "max": 1200 },
+        "speed": { "name": "Analysis speed", "type": "int", "default": 4, "min": 1, "max": 16 }
+    }
 }
